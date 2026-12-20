@@ -1,12 +1,31 @@
 ---
 const work = [
   {
-    client: 'Rachel Long — Saros Creative',
+    client: 'Strauss Systems',
     description:
-      'Warm, editorial event photography portfolio with scroll-driven proximity-scale galleries and an in-place full-viewport detail view.',
-    tags: ['Astro', 'GSAP', 'Lenis', 'Tailwind'],
+      'Site for my own software and automation practice. An ASCII jellyfish swims behind the wordmark and redraws itself in a new character set for each service, the selected work ring turns on its own and plays each project, and hovers, clicks and page changes all have sound.',
+    tags: ['Astro', 'Canvas', 'GSAP', 'Web Audio', 'Cloudflare Workers'],
+    url: 'https://strauss.systems',
+    image: '/images/strauss-systems.jpg',
+    video: '/videos/strauss-systems.mp4',
+  },
+  {
+    client: 'Rachel Long, Saros Creative',
+    description:
+      'Event photography portfolio built around a chronological project index. Each event opens on its own page, where a proximity-scaled film strip follows the scroll and reshapes the photo frame, and Enquire opens a form that already names the event.',
+    tags: ['Astro', 'GSAP', 'Lenis', 'Tailwind', 'Cloudflare Workers'],
     url: 'https://saroscreative.ca',
-    image: '/images/saros-creative.png',
+    image: '/images/saros-creative.jpg',
+    video: '/videos/saros-creative.mp4',
+  },
+  {
+    client: 'Shadow Tracking',
+    description:
+      "Interactive explainer on how ad tracking predicts what you'll buy. Signal lines converge on the mark, one scroll opens a four-panel dashboard that counts your own visit as you read, and the article below lays out the research. Group assignment at Sheridan.",
+    tags: ['Astro', 'GSAP', 'Tailwind', 'Cloudflare Workers'],
+    url: 'https://shadow-tracking.marcus-strauss.workers.dev',
+    image: '/images/shadow-tracking.jpg',
+    video: '/videos/shadow-tracking.mp4',
   },
   {
     client: 'Luke Chin Photography',
@@ -14,7 +33,8 @@ const work = [
       'Minimal, image-first portfolio with a single-file vanilla JS gallery engine, Keystatic CMS, and History-API SPA routing.',
     tags: ['Astro', 'Keystatic', 'Cloudflare Workers', 'Tailwind'],
     url: 'https://lukechin.com',
-    image: '/images/luke-chin.png',
+    image: '/images/luke-chin.jpg',
+    video: '/videos/luke-chin.mp4',
   },
   {
     client: 'Ducks on a Boat',
@@ -38,9 +58,24 @@ const total = String(work.length).padStart(2, '0');
     <div class="work-stage">
       {work.map((entry, i) => (
         <div class="work-slide" data-index={i} inert={i !== 0} style={i === 0 ? '' : 'opacity: 0; pointer-events: none;'}>
-          <!-- Center — framed screenshot -->
+          <!-- Center — framed demo clip, or a screenshot when there's no clip.
+               The clip only loads once its slide plays (see syncVideos). -->
           <div class="work-thumb" data-reveal="item">
-            <img src={entry.image} alt={`Screenshot of ${entry.client}`} loading="lazy" />
+            {entry.video ? (
+              <video
+                src={entry.video}
+                poster={entry.image}
+                width="1920"
+                height="1200"
+                muted
+                loop
+                playsinline
+                preload="none"
+                aria-label={`Screen recording of ${entry.client}`}
+              ></video>
+            ) : (
+              <img src={entry.image} alt={`Screenshot of ${entry.client}`} loading="lazy" />
+            )}
             <a
               class="work-thumb-overlay"
               href={entry.url}
@@ -63,13 +98,15 @@ const total = String(work.length).padStart(2, '0');
             <div class="work-tags" data-reveal="item">
               {entry.tags.map(tag => <span class="work-tag">{tag}</span>)}
             </div>
-            <a
-              class="work-visit"
-              href={entry.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-reveal="item"
-            >Visit site &rarr;</a>
+            <div class="work-actions" data-reveal="item">
+              <a
+                class="work-visit"
+                href={entry.url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >Visit site &rarr;</a>
+              {entry.video && <button class="work-pause" type="button">Pause</button>}
+            </div>
           </div>
         </div>
       ))}
@@ -128,10 +165,16 @@ const total = String(work.length).padStart(2, '0');
     line-height: 0;
   }
 
-  .work-thumb img {
+  .work-thumb img,
+  .work-thumb video {
     display: block;
     width: 100%;
     height: auto;
+  }
+
+  /* Holds the frame before the clip's metadata arrives (all demos are 16:10) */
+  .work-thumb video {
+    aspect-ratio: 16 / 10;
   }
 
   /* Hover overlay — subtle scrim with a "Visit site" link */
@@ -220,9 +263,14 @@ const total = String(work.length).padStart(2, '0');
     letter-spacing: 0.03em;
   }
 
-  .work-visit {
-    align-self: flex-start;
+  .work-actions {
+    display: flex;
+    align-items: baseline;
+    gap: 1.5rem;
     margin-top: 1.4rem;
+  }
+
+  .work-visit {
     font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas,
       'Liberation Mono', monospace;
     font-size: 0.8rem;
@@ -234,6 +282,24 @@ const total = String(work.length).padStart(2, '0');
 
   .work-visit:hover {
     opacity: 0.7;
+  }
+
+  /* Looping clips need a way to stop them (WCAG 2.2.2) */
+  .work-pause {
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas,
+      'Liberation Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    color: color-mix(in srgb, var(--color-text-primary) 40%, transparent);
+    cursor: pointer;
+    transition: color 0.2s ease;
+  }
+
+  .work-pause:hover {
+    color: var(--color-text-primary);
   }
 
   /* Bottom bar — nav arrows, bottom left */
@@ -314,8 +380,33 @@ const total = String(work.length).padStart(2, '0');
   const section = document.getElementById('work')!;
   const slides = section.querySelectorAll<HTMLElement>('.work-slide');
   const total = slides.length;
+  const pauseButtons = section.querySelectorAll<HTMLButtonElement>('.work-pause');
   let current = 0;
   let animating = false;
+  // Reduced motion starts paused on the poster; Play still lets them watch.
+  let paused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Only the current slide's clip plays, and only while Work is the visible
+  // section (index.astro toggles pointer-events-none on it).
+  function syncVideos() {
+    const visible = !section.classList.contains('pointer-events-none');
+    slides.forEach((slide, i) => {
+      const video = slide.querySelector('video');
+      if (!video) return;
+      if (visible && i === current && !paused) video.play().catch(() => {});
+      else video.pause();
+    });
+    pauseButtons.forEach(btn => { btn.textContent = paused ? 'Play' : 'Pause'; });
+  }
+
+  new MutationObserver(syncVideos).observe(section, { attributes: true, attributeFilter: ['class'] });
+  pauseButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      paused = !paused;
+      syncVideos();
+    });
+  });
+  syncVideos();
 
   function goTo(next: number) {
     if (animating || next === current) return;
@@ -335,6 +426,7 @@ const total = String(work.length).padStart(2, '0');
         slides[prev].setAttribute('inert', '');
         slides[current].style.pointerEvents = '';
         slides[current].removeAttribute('inert');
+        syncVideos();
 
         gsap.to(slides[current], {
           opacity: 1,

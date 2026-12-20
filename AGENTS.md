@@ -81,8 +81,13 @@ marked `data-reveal="title" | "lines" | "item"`.
 
 ## Assets
 
-- Work screenshots are in `public/images/` at stable paths
-  (`saros-creative.png`, `luke-chin.png`); swap by overwriting the file.
+- A Work entry with `video` shows that clip (`public/videos/<slug>.mp4`) with
+  `image` (`public/images/<slug>.jpg`) as its poster; without one it shows `image`
+  as a plain screenshot. The clips are the strauss.systems demos, recorded in the
+  strauss-ai-website repo with `tools/demo-video/record.mjs <slug>` and copied
+  here; the poster is one frame of the clip where the site fills the window.
+  Swap either by overwriting the file. Only the current slide's clip plays, and
+  only while Work is the visible section; reduced motion starts on the poster.
 - `sharp` is available via Astro's deps for image work (cropping, inspection) —
   run such scripts from the project root so `sharp` resolves. macOS screenshot
   filenames contain non-breaking-space characters; match them with globs, not

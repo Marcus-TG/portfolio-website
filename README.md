@@ -55,7 +55,7 @@ src/
 │   └── index.astro          # the page: preloader, layout, routing, reveal orchestration
 ├── components/
 │   ├── Nav.astro            # sidebar: identity + nav links (source of truth for sections)
-│   ├── Work.astro           # client-site slider (screenshot + details, one at a time)
+│   ├── Work.astro           # client-site slider (demo clip or screenshot + details, one at a time)
 │   ├── Projects.astro       # personal-project slider (title + description + tags)
 │   ├── About.astro
 │   └── Contact.astro
@@ -69,7 +69,8 @@ src/
 └── styles/
     └── global.css           # Tailwind v4 @theme tokens + reveal base styles
 public/
-└── images/                  # Work screenshots (saros-creative.png, luke-chin.png)
+├── images/                  # Work posters and screenshots
+└── videos/                  # Work demo clips (from the strauss.systems demo rig)
 ```
 
 ## The two sliders (Work & Projects)
