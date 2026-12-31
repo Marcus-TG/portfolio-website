@@ -10,12 +10,10 @@ There is no test suite. After any change:
 
 ```bash
 npm run build      # must pass
-npx astro check    # TypeScript / template diagnostics — run separately
 ```
 
 Then sanity-check visually with `npm run dev` — especially anything touching the
-reveal, routing, sliders, or background. `astro build` does **not** run
-`astro check`.
+reveal, routing, sliders, or background. The build does not check types.
 
 ## How the page is wired
 
@@ -35,8 +33,8 @@ reveal, routing, sliders, or background. `astro build` does **not** run
 marked `data-reveal="title" | "lines" | "item"`.
 
 - **It plays once, on initial page load only.** Section switches and slider slide
-  changes must stay plain opacity crossfades. Do not reintroduce `revealElement` /
-  `prepareSection` / `playSection` into navigation or the sliders — use
+  changes must stay plain opacity crossfades. Do not bring `prepareSection` /
+  `playSection` into navigation or the sliders — use
   `showSection(id)` (shows content instantly) instead. This was a deliberate
   change; replaying the reveal on every transition was unwanted.
 - Every `[data-reveal]` element is `visibility: hidden` by default (see

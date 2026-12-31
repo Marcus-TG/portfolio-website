@@ -17,16 +17,6 @@ interface ItemState {
 const REVEAL_SELECTOR = '[data-reveal]';
 const CHROME_SELECTOR = '#sidebar';
 
-export type RevealMotion = ReturnType<typeof initRevealMotion>;
-
-// Active instance, shared so component scripts (e.g. the projects slider)
-// can trigger reveals without threading the instance through the page script.
-let activeInstance: RevealMotion | undefined;
-
-export function getRevealMotion(): RevealMotion | undefined {
-  return activeInstance;
-}
-
 function getRevealTargets(scope: Document | HTMLElement): HTMLElement[] {
   return Array.from(scope.querySelectorAll<HTMLElement>(REVEAL_SELECTOR));
 }
@@ -235,11 +225,6 @@ export function initRevealMotion({ reducedMotion = false }: RevealMotionOptions 
     animations.forEach(animation => animation.restart(true));
   }
 
-  function revealScope(scope: Document | HTMLElement): void {
-    prepareScope(scope);
-    playScope(scope);
-  }
-
   function prepareChrome(): void {
     const chrome = document.querySelector<HTMLElement>(CHROME_SELECTOR);
     if (chrome) prepareScope(chrome);
@@ -260,11 +245,6 @@ export function initRevealMotion({ reducedMotion = false }: RevealMotionOptions 
     if (section) playScope(section);
   }
 
-  function revealSection(id: string): void {
-    prepareSection(id);
-    playSection(id);
-  }
-
   function resetSection(id: string): void {
     const section = document.getElementById(id);
     if (section) cleanupScope(section);
@@ -278,34 +258,24 @@ export function initRevealMotion({ reducedMotion = false }: RevealMotionOptions 
     if (section) showScope(section);
   }
 
-  function revealElement(element: HTMLElement): void {
-    revealScope(element);
-  }
-
   function showAll(): void {
     showScope(document);
   }
 
   function destroy(): void {
     cleanupScope(document);
-    if (activeInstance === api) activeInstance = undefined;
   }
 
   if (reducedMotion) showAll();
 
-  const api = {
+  return {
     prepareChrome,
     playChrome,
     prepareSection,
     playSection,
-    revealSection,
     resetSection,
     showSection,
-    revealElement,
     showAll,
     destroy,
   };
-
-  activeInstance = api;
-  return api;
 }

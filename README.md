@@ -24,10 +24,9 @@ Requires Node `>=22.12.0`.
 | `npm run dev` | Dev server at `localhost:4321` |
 | `npm run build` | Production build to `./dist/` |
 | `npm run preview` | Preview the production build locally |
-| `npx astro check` | TypeScript / template diagnostics |
 
 There is no test suite. Verification = `npm run build` passing + manual visual QA.
-`astro build` does not run `astro check` — run it separately.
+The build does not check types.
 
 ## How it works
 
